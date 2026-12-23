@@ -4,13 +4,7 @@ const SEV: Record<1 | 2 | 3, { label: string; word: string; color: string; emoji
   3: { label: "SEV-3", word: "minor", color: "var(--info)", emoji: "🔵" },
 };
 
-export default function SevBadge({
-  severity,
-  showWord = true,
-}: {
-  severity: 1 | 2 | 3;
-  showWord?: boolean;
-}) {
+export default function SevBadge({ severity }: { severity: 1 | 2 | 3 }) {
   const s = SEV[severity];
   return (
     <span
@@ -21,7 +15,7 @@ export default function SevBadge({
         {s.emoji}
       </span>
       {s.label}
-      {showWord ? <span className="hidden text-faint sm:inline">· {s.word}</span> : null}
+      <span className="hidden text-faint sm:inline">· {s.word}</span>
     </span>
   );
 }

@@ -3,8 +3,6 @@ import type { CaseStatus } from "@/lib/data";
 const MAP: Record<CaseStatus, { label: string; color: string; bg: string }> = {
   LIVE: { label: "LIVE", color: "var(--info)", bg: "rgba(86,199,240,0.12)" },
   SHIPPED: { label: "SHIPPED", color: "var(--ok)", bg: "rgba(70,212,138,0.12)" },
-  ACTIVE: { label: "ACTIVE", color: "var(--warn)", bg: "rgba(245,177,76,0.12)" },
-  ARCHIVED: { label: "ARCHIVED", color: "var(--text-faint)", bg: "rgba(95,107,123,0.12)" },
 };
 
 export default function StatusChip({ status }: { status: CaseStatus }) {

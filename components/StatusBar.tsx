@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { NAV, PROFILE } from "@/lib/data";
 import { Download, Moon, Sun } from "./ui/Icons";
 
@@ -14,7 +15,7 @@ export default function StatusBar() {
 
   useEffect(() => {
     setMounted(true);
-    if (!/Mac|iPhone|iPad/.test(navigator.platform)) setMod("Ctrl ");
+    if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) setMod("Ctrl ");
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -67,7 +68,7 @@ export default function StatusBar() {
     >
       <div className="shell flex h-14 items-center justify-between gap-4">
         {/* Identity */}
-        <a href="/#top" className="group flex items-center gap-2.5" aria-label="Back to top">
+        <Link href="/#top" className="group flex items-center gap-2.5 py-2" aria-label="Back to top">
           <span className="font-mono text-accent">{">"}</span>
           <span className="font-mono text-sm text-ink">
             {PROFILE.handle}
@@ -76,12 +77,12 @@ export default function StatusBar() {
           <span className="ml-1 hidden items-center gap-2 sm:flex">
             <span className="dot" aria-hidden />
           </span>
-        </a>
+        </Link>
 
         {/* Desktop nav */}
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
           {NAV.map((n) => (
-            <a
+            <Link
               key={n.id}
               href={`/#${n.id}`}
               className={`rounded-md px-3 py-1.5 font-mono text-[13px] transition-colors ${
@@ -92,7 +93,7 @@ export default function StatusBar() {
             >
               <span className="text-faint">/</span>
               {n.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -118,7 +119,8 @@ export default function StatusBar() {
             href={PROFILE.resumePath}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-md border border-accent-dim bg-accent/10 px-3 py-1.5 font-mono text-[12px] text-accent transition-colors hover:bg-accent/20"
+            aria-label="Résumé (PDF)"
+            className="inline-flex items-center gap-2 rounded-md border border-accent-dim bg-accent/10 px-3 py-2 sm:py-1.5 font-mono text-[12px] text-accent transition-colors hover:bg-accent/20"
           >
             <Download width={14} height={14} />
             <span className="hidden sm:inline">resume</span>
@@ -144,7 +146,7 @@ export default function StatusBar() {
       {open ? (
         <nav className="border-t border-line bg-bg/95 px-5 py-3 backdrop-blur-md md:hidden">
           {NAV.map((n) => (
-            <a
+            <Link
               key={n.id}
               href={`/#${n.id}`}
               onClick={() => setOpen(false)}
@@ -152,7 +154,7 @@ export default function StatusBar() {
             >
               <span className="text-faint">/</span>
               {n.label}
-            </a>
+            </Link>
           ))}
         </nav>
       ) : null}

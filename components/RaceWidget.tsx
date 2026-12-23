@@ -21,37 +21,30 @@ export default function RaceWidget() {
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
-  // Load once; on failure keep retrying every 30s so the widget recovers when Pit Wall is back.
   useEffect(() => {
     let alive = true;
-    let retry = 0;
-    const load = () =>
-      fetch("/api/pitwall", { signal: AbortSignal.timeout(25_000) })
-        .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((d: Data) => {
-          if (!alive) return;
-          setData(d);
-          setFailed(false);
-        })
-        .catch(() => {
-          if (!alive) return;
-          setFailed(true);
-          retry = window.setTimeout(load, 30_000);
-        });
-    load();
-    const id = setInterval(() => setNow(Date.now()), 1000);
+    fetch("/api/pitwall", { signal: AbortSignal.timeout(30_000) })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d: Data) => alive && setData(d))
+      .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
-      clearTimeout(retry);
-      clearInterval(id);
     };
   }, []);
 
+  const hasRace = !!data?.race;
+  useEffect(() => {
+    if (!hasRace) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [hasRace]);
+
+  if (failed) return null; // the screenshot above already shows the dashboard
   return (
     <div className="rounded-md border border-line bg-surface/60 p-3 sm:p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
         <span>
-          <span className="text-faint">{">"} </span>live from pit-wall · /api/weekend
+          <span className="text-faint">{">"} </span>live from pit-wall · /api/hub
         </span>
         {data ? (
           <span className="normal-case tracking-normal text-faint" suppressHydrationWarning>
@@ -60,12 +53,7 @@ export default function RaceWidget() {
         ) : null}
       </div>
       <div aria-live="polite">
-        {failed ? (
-          <p className="mt-2 font-mono text-[12.5px] text-warn">
-            Couldn&apos;t reach the Pit Wall server — retrying every 30 seconds. The screenshot above shows the live
-            dashboard.
-          </p>
-        ) : !data ? (
+        {!data ? (
           <p className="mt-2 font-mono text-[12.5px] text-faint">loading the next race weekend…</p>
         ) : !data.race ? (
           <p className="mt-2 font-mono text-[12.5px] text-faint">No race weekend scheduled right now — the season is on a break.</p>

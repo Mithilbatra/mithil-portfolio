@@ -48,29 +48,6 @@ const config: Config = {
       },
       boxShadow: {
         panel: "var(--shadow-panel)",
-        glow: "0 0 0 1px var(--accent-dim), 0 0 24px -6px var(--accent)",
-      },
-      keyframes: {
-        "cursor-blink": {
-          "0%, 49%": { opacity: "1" },
-          "50%, 100%": { opacity: "0" },
-        },
-        "fade-up": {
-          from: { opacity: "0", transform: "translateY(12px)" },
-          to: { opacity: "1", transform: "translateY(0)" },
-        },
-        "pulse-dot": {
-          "0%, 100%": { opacity: "1", transform: "scale(1)" },
-          "50%": { opacity: "0.55", transform: "scale(0.85)" },
-        },
-        "scan": {
-          from: { transform: "translateY(-100%)" },
-          to: { transform: "translateY(100%)" },
-        },
-      },
-      animation: {
-        "cursor-blink": "cursor-blink 1.1s step-end infinite",
-        "pulse-dot": "pulse-dot 2.4s ease-in-out infinite",
       },
     },
   },

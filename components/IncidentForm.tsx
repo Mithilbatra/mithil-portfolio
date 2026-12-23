@@ -15,31 +15,30 @@ const PRIORITIES: { id: string; label: string; sev: Sev; color: string }[] = [
 const field =
   "w-full rounded-md border border-line bg-bg px-3 py-2 font-mono text-[13px] text-ink placeholder:text-faint focus:border-accent-dim focus:outline-none";
 
-/** Contact form framed as filing an incident. No backend: it opens the
- *  visitor's mail client with a prefilled ticket, so it always reaches me. */
+/** Contact form framed as filing an incident. No backend: it asks the
+ *  browser to open a mail app with the ticket filled in. The page can't tell
+ *  whether one opened, so the note afterwards never claims it was sent. */
 export default function IncidentForm() {
   const [prio, setPrio] = useState(PRIORITIES[0]);
   const [subject, setSubject] = useState("");
   const [from, setFrom] = useState("");
   const [body, setBody] = useState("");
-  const [ticket, setTicket] = useState<string | null>(null);
-  const zone = useSeverityZone<HTMLFormElement>(prio.sev, `new incident · ${prio.id} ${prio.label}`);
+  const [filed, setFiled] = useState(false);
+  const { ref, ...hover } = useSeverityZone<HTMLFormElement>(prio.sev, `new incident · ${prio.id} ${prio.label}`);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const id = `INC-${Math.floor(1000 + Math.random() * 9000)}`;
-    const subj = `[${prio.id}] ${subject.trim()} (${id})`;
+    const subj = `[${prio.id}] ${subject.trim()}`;
     const text = `${body.trim()}\n\n— ${from.trim() || "anonymous"} · filed via the engineering log`;
     // encodeURIComponent keeps user text from injecting extra mailto fields
     window.location.href = `mailto:${PROFILE.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text)}`;
-    setTicket(id);
+    setFiled(true);
   };
 
   return (
     <form
-      ref={zone.ref}
-      onPointerEnter={zone.onPointerEnter}
-      onPointerLeave={zone.onPointerLeave}
+      ref={ref}
+      {...hover}
       onSubmit={submit}
       className="panel mt-4 overflow-hidden"
     >
@@ -50,7 +49,7 @@ export default function IncidentForm() {
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent("console:open", { detail: { input: "page " } }))}
-          className="ml-auto font-mono text-[11px] text-faint transition-colors hover:text-accent"
+          className="tap ml-auto font-mono text-[11px] text-faint transition-colors hover:text-accent"
         >
           or 📟 page on-call (⌘K / Ctrl K) →
         </button>
@@ -91,11 +90,9 @@ export default function IncidentForm() {
             >
               file {prio.id} incident
             </button>
-            {ticket ? (
-              <span className="font-mono text-[12px] text-ok" role="status">
-                {ticket} created · your mail client is open — hit send to page me ✓
-              </span>
-            ) : null}
+            <span className="font-mono text-[12px] text-dim" role="status">
+              {filed ? `Not sent yet: finish in your mail app. If none opened, email ${PROFILE.email} instead.` : null}
+            </span>
           </div>
         </div>
       </div>

@@ -41,6 +41,7 @@ export default function IncidentReplay() {
   const [p1, setP1] = useState(false);
   const [push, setPush] = useState<string | null>(null);
   const startedAt = useRef(0);
+  const [took, setTook] = useState(0); // seconds from alert to resolve
   const { setHover } = useSeverity();
 
   const send = (ev: string) => setState((s) => step(s, ev) as State);
@@ -55,6 +56,7 @@ export default function IncidentReplay() {
     }
     if (state === "triggered") startedAt.current = Date.now();
     if (state === "escalated") setP1(true);
+    if (state === "resolved") setTook(Math.max(1, Math.round((Date.now() - startedAt.current) / 1000)));
     setLog((l) => [...l, { t: stamp(), ...LOG[state] }]);
     setHover({ sev: SEV[state] as Sev, label: `${INC} · ${STATUS[state].label.toLowerCase()}` });
     const msg = PUSH[state];
@@ -153,7 +155,7 @@ export default function IncidentReplay() {
                 ) : null}
                 {state === "resolved" ? (
                   <div className="mt-2 flex items-center justify-between text-[11px]">
-                    <span className="text-[#27ae60]">resolved in {Math.max(1, Math.round((Date.now() - startedAt.current) / 1000))}s</span>
+                    <span className="text-[#27ae60]">resolved in {took}s</span>
                     <button type="button" onClick={() => send("RESET")} className="font-semibold underline" style={{ color: NAVY }}>
                       run again
                     </button>

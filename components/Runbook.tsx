@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CASE_FILES, RUNBOOK } from "@/lib/data";
 import SectionHeader from "./ui/SectionHeader";
 import Reveal from "./ui/Reveal";
@@ -21,9 +22,9 @@ export default function Runbook() {
                   <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-faint">
                     <span className="text-accent">rule {String(i + 1).padStart(2, "0")}</span>
                     <span>· learned in</span>
-                    <a href={isCase ? `/incidents/${r.from}` : "/#deployments"} className="link-underline normal-case tracking-normal">
+                    <Link href={isCase ? `/incidents/${r.from}` : "/#deployments"} className="link-underline normal-case tracking-normal">
                       {r.from}
-                    </a>
+                    </Link>
                   </div>
                   <h3 className="mt-3 text-lg font-semibold text-ink">{r.rule}</h3>
                   <p className="mt-2 text-[14.5px] leading-relaxed text-dim">{r.body}</p>

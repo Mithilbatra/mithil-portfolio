@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import anime from "animejs";
 
 /** Counts the first number in `value` up when scrolled into view, preserving
  *  any prefix/suffix (e.g. "AIR 5376", "99.467%ile", "800+"). */
@@ -33,16 +32,14 @@ export default function CountUp({ value, className }: { value: string; className
           el.textContent = value;
           return;
         }
-        const obj = { v: 0 };
-        anime({
-          targets: obj,
-          v: num,
-          duration: 1500,
-          easing: "easeOutExpo",
-          update: () => {
-            el.textContent = pre + obj.v.toFixed(decimals) + post;
-          },
-        });
+        let t0 = 0;
+        const tick = (t: number) => {
+          t0 ||= t;
+          const p = (t - t0) / 1500;
+          el.textContent = p < 1 ? pre + (num * (1 - 2 ** (-10 * p))).toFixed(decimals) + post : value;
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
       },
       { threshold: 0.4 }
     );

@@ -77,7 +77,7 @@ export default function CgpaChartModal({ open, onClose }: { open: boolean; onClo
           <span className="h-3 w-3 rounded-full bg-warn/80" />
           <span className="h-3 w-3 rounded-full bg-ok/80" />
           <span className="ml-2 font-mono text-[11px] text-faint">
-            cgpa_trend.svg <span className="text-dim">// {n} semesters</span>
+            cgpa_trend.svg <span className="text-dim">{"//"} {n} semesters</span>
           </span>
           <button
             ref={closeBtnRef}

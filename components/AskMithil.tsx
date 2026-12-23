@@ -29,6 +29,7 @@ export default function AskMithil() {
   const bodyRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
   const [restored, setRestored] = useState(false);
+  const [inHero, setInHero] = useState(true);
 
   useEffect(() => {
     try {
@@ -47,6 +48,15 @@ export default function AskMithil() {
       sessionStorage.setItem(SAVE_KEY, JSON.stringify({ msgs: msgs.slice(-30), open }));
     } catch {}
   }, [msgs, open, restored]);
+
+  // the launcher would cover the hero's "start here" card on phones; pages without a hero show it right away
+  useEffect(() => {
+    const hero = document.getElementById("top");
+    if (!hero) return setInHero(false);
+    const io = new IntersectionObserver(([e]) => setInHero(e.isIntersecting));
+    io.observe(hero);
+    return () => io.disconnect();
+  }, []);
 
   // focus the prompt on open, hand focus back to the launcher on close; Esc closes
   useEffect(() => {
@@ -111,7 +121,7 @@ export default function AskMithil() {
         ref={launcherRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 left-5 z-[45] flex items-center gap-2 rounded-full border border-line bg-panel/90 px-3 py-2.5 font-mono text-[12.5px] text-dim shadow-panel backdrop-blur transition-colors hover:border-accent-dim hover:text-ink sm:px-4"
+        className={`${inHero ? "invisible" : ""} fixed bottom-5 left-5 z-[45] flex items-center gap-2 rounded-full border border-line bg-panel/90 px-3 py-2.5 font-mono text-[12.5px] text-dim shadow-panel backdrop-blur transition-colors hover:border-accent-dim hover:text-ink sm:px-4`}
         aria-label="Ask Mithil — AI assistant"
       >
         <span className="dot" aria-hidden />
@@ -140,7 +150,7 @@ export default function AskMithil() {
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded-md border border-line p-1.5 text-faint transition-colors hover:border-accent-dim hover:text-accent"
+          className="rounded-md border border-line p-2 text-faint transition-colors hover:border-accent-dim hover:text-accent"
           aria-label="Close chat"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
@@ -178,7 +188,7 @@ export default function AskMithil() {
                     key={t}
                     type="button"
                     onClick={() => jump(t)}
-                    className="rounded-md border border-accent-dim bg-accent/10 px-2 py-1 font-mono text-[11.5px] text-accent transition-colors hover:bg-accent/20"
+                    className="rounded-md border border-accent-dim bg-accent/10 px-2 py-2 font-mono text-[11.5px] sm:py-1 text-accent transition-colors hover:bg-accent/20"
                   >
                     → {label(t)}
                   </button>
@@ -192,7 +202,7 @@ export default function AskMithil() {
                     key={q}
                     type="button"
                     onClick={() => ask(q)}
-                    className="rounded-md border border-line bg-surface px-2.5 py-1 text-left text-[12px] text-dim transition-colors hover:border-accent-dim hover:text-ink"
+                    className="rounded-md border border-line bg-surface px-2.5 py-2 text-left text-[12px] sm:py-1 text-dim transition-colors hover:border-accent-dim hover:text-ink"
                   >
                     {q}
                   </button>

@@ -11,10 +11,10 @@ const SLOTS = 36;
 const POLL_MS = 30_000;
 const LIVE = CASE_FILES.filter((c) => c.links.live);
 const SOURCE_ONLY = CASE_FILES.filter((c) => !c.links.live);
-const SITE = "portfolio";
+const MIN_CHECKS = 10; // below this a percentage says more about luck than uptime
 
 const tone = (p: Ping) => (!p.ok ? "var(--crit-bright)" : (p.ms ?? 0) > 900 ? "var(--warn)" : "var(--ok)");
-const uptime = (ps: Ping[]) => (ps.length ? `${((ps.filter((p) => p.ok).length / ps.length) * 100).toFixed(1)}%` : "—");
+const uptime = (ps: Ping[]) => (ps.length >= MIN_CHECKS ? `${((ps.filter((p) => p.ok).length / ps.length) * 100).toFixed(1)}%` : "—");
 
 function Bars({ pings }: { pings: Ping[] }) {
   return (
@@ -37,6 +37,7 @@ function Bars({ pings }: { pings: Ping[] }) {
 export default function StatusPage() {
   const [history, setHistory] = useState<Record<string, Ping[]>>({});
   const [checkedAt, setCheckedAt] = useState<string | null>(null);
+  const [checkFailed, setCheckFailed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
   // Poll only while the section is on (or near) screen, at most once per 10s.
@@ -54,19 +55,18 @@ export default function StatusPage() {
     const poll = async () => {
       if (!near || document.hidden || Date.now() - lastAt < 10_000) return;
       lastAt = Date.now();
-      const t0 = performance.now();
       try {
         const r = await fetch("/api/status", { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+        if (!r.ok) throw new Error(`status ${r.status}`);
         const d = (await r.json()) as Record<string, Ping>;
         if (!alive) return;
         stamp();
-        // checks run in parallel, so the slowest one bounds the wait; the rest is this site
-        const slowest = Math.max(0, ...Object.values(d).map((p) => p.ms ?? 0));
-        push({ ...d, [SITE]: { ok: r.ok, ms: Math.max(1, Math.round(performance.now() - t0) - slowest) } });
+        setCheckFailed(false);
+        push(d);
       } catch {
         if (!alive) return;
         stamp();
-        push({ [SITE]: { ok: false, ms: null } }); // the check itself failed; app rows keep their last result
+        setCheckFailed(true); // the check itself failed; app rows keep their last result
       }
     };
     const io = new IntersectionObserver(
@@ -88,13 +88,9 @@ export default function StatusPage() {
   const latest = (k: string) => history[k]?.[history[k].length - 1];
   const down = LIVE.filter((c) => latest(c.slug) && !latest(c.slug)!.ok).map((c) => c.slug);
   const checked = LIVE.some((c) => latest(c.slug));
-  const checkFailed = latest(SITE)?.ok === false;
-  const zone = useSeverityZone<HTMLDivElement>(down.length ? "warn" : "ok", down.length ? `status · ${down.join(", ")} down` : undefined);
+  const { ref, ...hover } = useSeverityZone<HTMLDivElement>(down.length ? "warn" : "ok", down.length ? `status · ${down.join(", ")} down` : undefined);
 
-  const rows = [
-    ...LIVE.map((c) => ({ name: c.slug, detail: c.links.live!.replace(/^https?:\/\//, "") })),
-    { name: SITE, detail: "this site · vercel · approx. round trip" },
-  ];
+  const rows = LIVE.map((c) => ({ name: c.slug, detail: c.links.live!.replace(/^https?:\/\//, "") }));
 
   return (
     <section ref={sectionRef} id="status" className="scroll-mt-24 py-20 sm:py-28">
@@ -106,23 +102,23 @@ export default function StatusPage() {
           blurb="Real health checks, not decoration — this page pings my production apps every 30 seconds while you're here."
         />
         <Reveal>
-          <div ref={zone.ref} onPointerEnter={zone.onPointerEnter} onPointerLeave={zone.onPointerLeave} className="panel overflow-hidden">
+          <div ref={ref} {...hover} className="panel overflow-hidden">
             <div
               className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4"
               style={{ background: `color-mix(in srgb, ${down.length ? "var(--warn)" : "var(--ok)"} 8%, transparent)` }}
             >
               <span className="dot" style={down.length ? { background: "var(--warn)" } : undefined} aria-hidden />
               <span className="text-[15px] font-semibold text-ink">
-                {!checked
-                  ? checkFailed
-                    ? "Couldn't run the checks — retrying every 30s"
-                    : "Running checks…"
+                {checkFailed
+                  ? "Couldn't run the checks — retrying every 30s"
+                  : !checked
+                    ? "Running checks…"
                   : down.length
                     ? `Degraded · ${down.join(", ")}`
                     : "All systems operational"}
               </span>
               <span className="ml-auto font-mono text-[11px] text-faint" aria-live="polite">
-                {checkedAt ? `last check ${checkedAt} · every 30s · % = checks passed this visit` : "checks every 30s while you're here"}
+                {checkedAt ? `last check ${checkedAt} · every 30s` : "checks every 30s while you're here"}
               </span>
             </div>
 
