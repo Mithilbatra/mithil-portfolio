@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { COMMANDS, runCommand } from "@/lib/console.mjs";
-import { CASE_FILES, EDUCATION, EXPERIENCE, NAV, PROFILE, SKILLS, TELEMETRY, type Level } from "@/lib/data";
+import { CASE_FILES, EDUCATION, EXPERIENCE, NAV, OPEN_SOURCE, PROFILE, SKILLS, TELEMETRY, type Level } from "@/lib/data";
 import { useSeverity, type Sev } from "./severity/SeverityProvider";
 import LogLine from "./ui/LogLine";
 
@@ -21,6 +21,7 @@ export const CTX = {
   experience: `${job.role} @ ${job.org} (${job.period}) — ${job.summary}`,
   skills: SKILLS.map((g) => `${g.key}: ${g.items.join(", ")}`).join(" · "),
   education: `${school.qualification}, ${school.name} · ${school.score}`,
+  openSource: `${OPEN_SOURCE.length} merged pull requests: ${OPEN_SOURCE.map((p) => `${p.repo} #${p.number}`).join(" · ")}`,
   stats: TELEMETRY.map((m) => `${m.label} ${m.value}`).join(" · "),
 };
 

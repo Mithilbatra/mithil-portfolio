@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CASE_FILES } from "@/lib/data";
 import SeverityProvider from "@/components/severity/SeverityProvider";
 import StatusBar from "@/components/StatusBar";
-import CaseFile from "@/components/CaseFile";
+import CaseStudy from "@/components/CaseStudy";
 import Footer from "@/components/Footer";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -16,25 +16,24 @@ export const generateStaticParams = () => CASE_FILES.map((c) => ({ slug: c.slug 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = find((await params).slug);
   if (!c) return {};
-  const title = `INC-${c.id} · ${c.title} — Mithil Batra`;
-  const description = `SEV-${c.severity} · ${c.subtitle}. ${c.symptom}`;
-  return { title, description, alternates: { canonical: `/incidents/${c.slug}` }, openGraph: { title, description, type: "article" } };
+  const title = `${c.title}: case study — Mithil Batra`;
+  const description = [c.subtitle, c.result].filter(Boolean).join(". ");
+  return { title, description, alternates: { canonical: `/projects/${c.slug}` }, openGraph: { title, description, type: "article" } };
 }
 
-export default async function IncidentPage({ params }: Props) {
+export default async function ProjectPage({ params }: Props) {
   const c = find((await params).slug);
   if (!c) notFound();
   return (
     <SeverityProvider>
       <StatusBar />
       <main className="shell pb-24 pt-28">
-        <Link href="/#log" className="-my-2 inline-block py-2 font-mono text-[12px] text-faint transition-colors hover:text-accent">
-          ← cd ../engineering-log
-        </Link>
-        <h1 className="mb-6 mt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-faint">
-          case study · INC-{c.id} · {c.title}
-        </h1>
-        <CaseFile item={c} defaultOpen />
+        <div className="mx-auto mb-8 max-w-3xl">
+          <Link href="/projects" className="-my-2 inline-block py-2 font-mono text-[13px] text-faint transition-colors hover:text-accent">
+            ← all projects
+          </Link>
+        </div>
+        <CaseStudy item={c} />
       </main>
       <Footer />
     </SeverityProvider>

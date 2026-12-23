@@ -2,6 +2,8 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // project pages used to live under /incidents
+  redirects: async () => [{ source: "/incidents/:path*", destination: "/projects/:path*", permanent: true }],
   headers: async () => [
     {
       source: "/:path*",

@@ -22,7 +22,7 @@ export default function Runbook() {
                   <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-faint">
                     <span className="text-accent">rule {String(i + 1).padStart(2, "0")}</span>
                     <span>· learned in</span>
-                    <Link href={isCase ? `/incidents/${r.from}` : "/#deployments"} className="link-underline normal-case tracking-normal">
+                    <Link href={isCase ? `/projects/${r.from}` : "/#deployments"} className="link-underline normal-case tracking-normal">
                       {r.from}
                     </Link>
                   </div>

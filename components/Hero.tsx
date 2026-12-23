@@ -60,7 +60,7 @@ export default function Hero() {
             </div>
             {/* strongest project + its measured result, one click from the first screen */}
             <Link
-              href={`/incidents/${featured.slug}`}
+              href={`/projects/${featured.slug}`}
               className="mt-5 block max-w-xl rounded-md border border-line bg-surface/70 px-3.5 py-2.5 font-mono text-[12px] transition-colors hover:border-accent-dim"
             >
               <span className="text-accent">★ start here</span> <span className="text-ink">{featured.title} →</span>

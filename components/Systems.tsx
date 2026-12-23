@@ -15,12 +15,12 @@ export default function Systems() {
           blurb="The stack I reach for — and a few certifications that back it up."
         />
 
-        {/* Dependency graph: which skill shipped which project (desktop; the grid below covers mobile) */}
+        {/* Dependency graph: which project uses which skill (desktop; the grid below covers mobile) */}
         <Reveal className="mb-10 hidden md:block">
           <div className="panel px-5 py-5">
             <div className="mb-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-faint">
               <span>
-                <span className="text-accent">{">"}</span> dependency-graph · skill → shipped in
+                <span className="text-accent">{">"}</span> dependency-graph · skill → used in
               </span>
               <span className="normal-case tracking-normal">hover or tab through a node</span>
             </div>

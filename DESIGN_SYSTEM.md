@@ -89,10 +89,6 @@ item, `⚠` on warn/crit — and opens the console on click. Pages without a slo
 start docked. Once docked it stops drawing except for about 2s after a severity or
 theme change. Under reduced motion it snaps instead of flying.
 
-### SevBadge
-`SEV-1 / SEV-2 / SEV-3` incident badge on case files (critical/major/minor →
-crit-bright / warn / info). Pairs emoji + label + color, never color alone.
-
 ### StatusChip
 Status pill with a colored dot + uppercase mono label.
 
@@ -100,15 +96,19 @@ Status pill with a colored dot + uppercase mono label.
 |---------|-------|-----|
 | `LIVE` | info (cyan) | Deployed & reachable |
 | `SHIPPED` | ok (green) | Built & complete |
+| `PROTOTYPE` | warn (amber) | Works, with a main part not proven yet |
+| `RESEARCH` | accent | Paper or experiment |
 
-### CaseFile
-Expandable **incident report**. Collapsed: id, title, SevBadge, status, year,
-a `symptom` log line, stack chips. Expanded: incident meta → Problem → Approach
-→ `architecture.log` (LogLines) → 🔴 ROOT CAUSE + 🟢 RESOLUTION → links.
+### ProjectCard
+One project in a grid: screenshot, kind, StatusChip, title, one-line summary,
+result, first four technologies. The title link covers the whole card. Without a
+screenshot it shows `~/slug` on the dot grid.
 
-- **States:** default · hover (`border-line-strong`) · open (`border-accent-dim`,
-  chevron rotates). Row is a `<button>` with `aria-expanded` / `aria-controls`.
-- **Motion:** height via `grid-template-rows: 0fr → 1fr` (no fixed heights).
+### CaseStudy
+A project page in one 768px column: title → facts (timeline, type, team, status)
+→ stack → links → screenshot → result → problem → approach → what it does → how
+it works → the hard part and what I learned side by side → known limits → more
+projects. Sections with no data are left out, never filled with a placeholder.
 
 ### SectionHeader
 `SECTION 0X` rule + `$ command` line + title + optional blurb. Gives every

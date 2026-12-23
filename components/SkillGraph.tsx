@@ -8,16 +8,16 @@ const PROJECTS = [
   ...EXPERIENCE.map((e) => ({ id: e.org.toLowerCase(), name: `${e.org} · intern`, skills: e.tags })),
 ];
 const uses = (s: string) => PROJECTS.filter((p) => p.skills.includes(s));
-// most-shared skills on top, so the busiest edges cluster together
-const SKILLS = Array.from(new Set(PROJECTS.flatMap((p) => p.skills))).sort(
-  (a, b) => uses(b).length - uses(a).length || a.localeCompare(b)
-);
+// only skills shared by two or more projects, busiest first, so the graph stays readable
+const SKILLS = Array.from(new Set(PROJECTS.flatMap((p) => p.skills)))
+  .filter((s) => uses(s).length > 1)
+  .sort((a, b) => uses(b).length - uses(a).length || a.localeCompare(b));
 
 const W = 680;
 const ROW = 24;
 const PAD = 22;
-const SX = 230;
-const PX = 470;
+const SX = 150;
+const PX = 430;
 const H = PAD * 2 + (SKILLS.length - 1) * ROW;
 const sy = (i: number) => PAD + i * ROW;
 const py = (j: number) => PAD + (j * (H - PAD * 2)) / (PROJECTS.length - 1);
@@ -49,7 +49,7 @@ export default function SkillGraph() {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="group" aria-label="Skills mapped to the projects that use them">
       {PROJECTS.flatMap((p, j) =>
-        p.skills.map((s) => {
+        p.skills.filter((s) => SKILLS.includes(s)).map((s) => {
           const i = SKILLS.indexOf(s);
           const mid = (SX + PX) / 2;
           return (

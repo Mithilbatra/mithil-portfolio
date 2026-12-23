@@ -1,9 +1,9 @@
 # Mithil Batra: Engineering Log
 
-My portfolio, live at <https://www.mithil.me>. It is laid out like an incident
-console: each project is a case file with the problem, my approach, the
-architecture, the hard part and the result. One of those projects, Resolvr, is an
-incident-management app, which is where the idea came from.
+My portfolio, live at <https://www.mithil.me>. It is styled like an incident
+console, because one of the projects, Resolvr, is an incident-management app.
+Every project has a case study with the problem, how it works, the hard part and
+its known limits.
 
 Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS and three.js.
 
@@ -37,12 +37,13 @@ everything else works. Set them in `.env.local`, and in the Vercel project.
 ## Where things are
 
 All text, links and grades are in [`lib/data.ts`](lib/data.ts). The page, the
-console and the chat read from it, so a fact is only ever changed there. The
+console and the chat read from it, so a fact is only ever changed there. To add a
+project, add an entry to `CASES`; the home page shows the first six. The
 résumé is `public/resume.pdf` and screenshots are in `public/evidence/`.
 
 | Feature | Code |
 |---|---|
-| Case files and `/incidents/<slug>` pages | `components/CaseFile.tsx`, `app/incidents/[slug]` |
+| Project list and case studies (`/projects`, `/projects/<slug>`) | `components/ProjectCard.tsx`, `components/CaseStudy.tsx`, `app/projects` |
 | 3D severity core and the page-wide severity colour | `components/severity/` |
 | Command console (`⌘K` or `~`) | `components/Console.tsx`, `lib/console.mjs` |
 | "Ask mithil" chat | `components/AskMithil.tsx`, `app/api/chat`, `lib/chat.mjs` |

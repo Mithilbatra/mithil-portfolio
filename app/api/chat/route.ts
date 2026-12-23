@@ -7,6 +7,7 @@ import {
   EDUCATION,
   EXPERIENCE,
   NAV,
+  OPEN_SOURCE,
   PROFILE,
   SKILLS,
   TELEMETRY,
@@ -30,11 +31,14 @@ const FACTS = [
   ...EXPERIENCE.map((x) => `Experience: ${x.role} at ${x.org}, ${x.period}. ${x.summary} ${x.work.join(" ")}`),
   ...CASE_FILES.map((c) =>
     [
-      `Project "${c.title}" (target ${c.slug}) — ${c.subtitle}, ${c.year}. Stack: ${c.stack.join(", ")}.`,
+      `Project "${c.title}" (target ${c.slug}) — ${c.subtitle}. ${c.kind}, ${c.timeline}, status ${c.status.toLowerCase()}. Stack: ${c.stack.join(", ")}.${c.team ? ` Team: ${c.team}.` : ""}`,
       c.role
         ? `Role: ${c.role}`
+        : c.team?.startsWith("Solo")
+        ? ""
         : "Role: not described on this site. If asked who built it, whether it was solo or a team effort, or what my part was, don't guess either way: say I'm happy to walk through my role directly and suggest emailing.",
       `Problem: ${c.problem} Approach: ${c.approach} Architecture: ${c.architecture.join("; ")}.`,
+      c.features ? `What it does: ${c.features.map((f) => `${f.title}: ${f.body}`).join(" ")}` : "",
       `Hardest part: ${c.hardPart} Lesson: ${c.learned}`,
       c.result ? `Result: ${c.result}.` : "",
       c.evaluation
@@ -49,6 +53,7 @@ const FACTS = [
       .filter(Boolean)
       .join(" ")
   ),
+  `Merged open-source pull requests: ${OPEN_SOURCE.map((p) => `${p.repo} #${p.number} (${p.merged}): ${p.detail}`).join(" ")}`,
   `Skills: ${SKILLS.map((g) => `${g.label}: ${g.items.join(", ")}`).join("; ")}.`,
   `Achievements: ${[...TELEMETRY.map((m) => `${m.label} ${m.value} (${m.detail})`), ...ACHIEVEMENTS.map((a) => `${a.title} — ${a.detail}`)].join("; ")}.`,
   `Certifications: ${CERTIFICATIONS.map((c) => `${c.title} (${c.issuer})`).join("; ")}.`,
