@@ -1,25 +1,19 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { PROFILE } from "@/lib/data";
 import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 const title = `${PROFILE.name} — Engineering Log`;
 const description =
   "Mithil Batra — Software Engineer. CSE @ NIT Delhi, SWE intern @ HSBC. A portfolio built like an incident console: projects as case files, honest engineering, real systems.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.mithil.me"),
+  metadataBase: new URL(PROFILE.site),
   title,
   description,
-  keywords: [
-    "Mithil Batra",
-    "Software Engineer",
-    "NIT Delhi",
-    "Backend",
-    "AI",
-    "Machine Learning",
-    "Full Stack",
-    "Portfolio",
-  ],
   authors: [{ name: PROFILE.name }],
   openGraph: {
     title,
@@ -50,19 +44,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* set the theme before first paint: saved choice, else the OS setting */}
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}`,
           }}
-        />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-          rel="stylesheet"
         />
       </head>
       <body>{children}</body>

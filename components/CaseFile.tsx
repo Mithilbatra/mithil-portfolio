@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { CaseFile as CaseFileType, Level } from "@/lib/data";
 import StatusChip from "./ui/StatusChip";
 import SevBadge from "./ui/SevBadge";
@@ -40,14 +41,13 @@ export default function CaseFile({ item, defaultOpen = false }: { item: CaseFile
   const demoId = `demo-${item.slug}`;
   const symptomLevel: Level = item.severity === 1 ? "ERROR" : "WARN";
   const zoneSev = item.severity === 1 ? "crit" : item.severity === 2 ? "warn" : "ok";
-  const zone = useSeverityZone<HTMLElement>(zoneSev, `${item.title} · SEV-${item.severity}`);
+  const { ref, ...hover } = useSeverityZone<HTMLElement>(zoneSev, `${item.title} · SEV-${item.severity}`);
   const hasDemo = !!item.evidence || item.slug === "pit-wall" || item.slug === "resolvr";
 
   return (
     <article
-      ref={zone.ref}
-      onPointerEnter={zone.onPointerEnter}
-      onPointerLeave={zone.onPointerLeave}
+      ref={ref}
+      {...hover}
       className={`group panel overflow-hidden transition-colors duration-300 ${open ? "border-accent-dim" : "hover:border-line-strong"}`}
     >
       {/* Header — click to toggle */}
@@ -99,7 +99,7 @@ export default function CaseFile({ item, defaultOpen = false }: { item: CaseFile
       </button>
 
       {/* Expandable body */}
-      <div id={panelId} className="grid grid-cols-1 transition-[grid-template-rows] duration-500 ease-out" style={{ gridTemplateRows: open ? "1fr" : "0fr" }}>
+      <div id={panelId} inert={!open} className="grid grid-cols-1 transition-[grid-template-rows] duration-500 ease-out" style={{ gridTemplateRows: open ? "1fr" : "0fr" }}>
         <div className="overflow-hidden">
           <div className="space-y-7 border-t border-line px-5 py-6 sm:px-7 sm:py-7">
             {item.note ? (
@@ -201,7 +201,7 @@ export default function CaseFile({ item, defaultOpen = false }: { item: CaseFile
                     </div>
                   </figure>
                 ) : null}
-                {item.slug === "pit-wall" ? <RaceWidget /> : null}
+                {item.slug === "pit-wall" && open ? <RaceWidget /> : null}
                 {item.slug === "resolvr" ? <IncidentReplay /> : null}
               </div>
             ) : null}
@@ -239,9 +239,9 @@ export default function CaseFile({ item, defaultOpen = false }: { item: CaseFile
                   <GitHub width={15} height={15} /> View source
                 </a>
               ) : null}
-              <a href={`/incidents/${item.slug}`} className={`${linkBtn} border-line text-faint hover:border-accent-dim hover:text-accent`}>
+              <Link href={`/incidents/${item.slug}`} className={`${linkBtn} border-line text-faint hover:border-accent-dim hover:text-accent`}>
                 # permalink
-              </a>
+              </Link>
             </div>
           </div>
         </div>

@@ -28,7 +28,7 @@ so a token can be used as `text-accent` **or** `var(--accent)`.
 | `--accent` | `#5de9a0` | `text-accent` | **Signature** — brand, links, focus |
 | `--accent-dim` | `#1f6f4d` | `accent-dim` | Accent borders / bullets |
 | `--ok` | `#46d48a` | `text-ok` | Status: shipped / operational |
-| `--warn` | `#f5b14c` | `text-warn` | Status: active / caution |
+| `--warn` | `#f5b14c` | `text-warn` | Status: caution |
 | `--crit` | `#ff6b6b` | `text-crit` | Status: critical |
 | `--info` | `#56c7f0` | `text-info` | Status: live / data |
 
@@ -43,7 +43,7 @@ This keeps the palette disciplined and makes a green dot _mean_ "operational."
 | `--font-sans` | Inter | Headings, body, prose |
 | `--font-mono` | JetBrains Mono | The "system voice": labels, kickers, console, chips, code |
 
-Loaded via a stylesheet `<link>` in `app/layout.tsx` (build stays offline-safe).
+Self-hosted through `next/font` in `app/layout.tsx` (the build downloads them).
 Scale: Tailwind defaults; headings `tracking-tight`; mono labels use
 `tracking-[0.18em–0.22em]` uppercase at 11px (the recurring "kicker").
 
@@ -51,8 +51,8 @@ Scale: Tailwind defaults; headings `tracking-tight`; mono labels use
 
 - **Shell:** `max-w-shell` (1120px) with `px-5 sm:px-8`. Sections: `py-20 sm:py-28`.
 - **Radius:** `sm 4` · `md 8` · `lg 12` · `xl 16`.
-- **Motion:** reveal `600ms cubic-bezier(.22,1,.36,1)`; boot typing time-based
-  (`11ms`/char). All motion collapses under `prefers-reduced-motion`.
+- **Motion:** reveal `600ms cubic-bezier(.22,1,.36,1)`, below the hero only: the
+  hero is visible on first paint. All motion collapses under `prefers-reduced-motion`.
 
 ---
 
@@ -86,7 +86,8 @@ The single severity element. A three.js core rendered once in a fixed layer:
 it sits in the hero's `#core-slot`, then flies (scroll-linked transform) to a
 bottom-right dock where it becomes the readout — colour, score, P-level, active
 item, `⚠` on warn/crit — and opens the console on click. Pages without a slot
-start docked. Under reduced motion it snaps instead of flying.
+start docked. Once docked it stops drawing except for about 2s after a severity or
+theme change. Under reduced motion it snaps instead of flying.
 
 ### SevBadge
 `SEV-1 / SEV-2 / SEV-3` incident badge on case files (critical/major/minor →
@@ -99,8 +100,6 @@ Status pill with a colored dot + uppercase mono label.
 |---------|-------|-----|
 | `LIVE` | info (cyan) | Deployed & reachable |
 | `SHIPPED` | ok (green) | Built & complete |
-| `ACTIVE` | warn (amber) | In progress |
-| `ARCHIVED` | faint | Retired |
 
 ### CaseFile
 Expandable **incident report**. Collapsed: id, title, SevBadge, status, year,

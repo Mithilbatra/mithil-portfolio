@@ -1,10 +1,10 @@
+import Link from "next/link";
 import { PROFILE, LEVELS, type Level } from "@/lib/data";
 import { GitHub, LinkedIn, Mail } from "./ui/Icons";
 
 const ORDER: Level[] = ["DEBUG", "INFO", "WARN", "ERROR", "CRIT"];
 
 export default function Footer() {
-  const year = new Date().getFullYear();
   return (
     <footer className="border-t border-line py-10">
       <div className="shell">
@@ -25,10 +25,10 @@ export default function Footer() {
             <span className="dot" aria-hidden />
             <span>
               <span className="text-dim">{PROFILE.handle}.log</span> ·{" "}
-              <a href="/#status" className="transition-colors hover:text-accent">
+              <Link href="/#status" className="tap transition-colors hover:text-accent">
                 live system status
-              </a>{" "}
-              · © {year}
+              </Link>{" "}
+              · © {PROFILE.name}
             </span>
           </div>
 
@@ -37,7 +37,7 @@ export default function Footer() {
               href={PROFILE.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-faint transition-colors hover:text-accent"
+              className="tap text-faint transition-colors hover:text-accent"
               aria-label="GitHub"
             >
               <GitHub width={18} height={18} />
@@ -46,14 +46,14 @@ export default function Footer() {
               href={PROFILE.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-faint transition-colors hover:text-accent"
+              className="tap text-faint transition-colors hover:text-accent"
               aria-label="LinkedIn"
             >
               <LinkedIn width={18} height={18} />
             </a>
             <a
               href={`mailto:${PROFILE.email}`}
-              className="text-faint transition-colors hover:text-accent"
+              className="tap text-faint transition-colors hover:text-accent"
               aria-label="Email"
             >
               <Mail width={18} height={18} />
@@ -62,7 +62,7 @@ export default function Footer() {
 
           <div className="font-mono text-[11px] text-faint">
             press <kbd className="text-dim">~</kbd> for a terminal · ↑↑↓↓←→←→BA if you dare ·{" "}
-            <a href="#top" className="transition-colors hover:text-accent">
+            <a href="#top" className="tap transition-colors hover:text-accent">
               ↑ back to top
             </a>
           </div>

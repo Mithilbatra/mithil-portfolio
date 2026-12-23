@@ -7,28 +7,28 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "test": "node --test lib/incident.test.mjs lib/console.test.mjs lib/chat.test.mjs lib/activity.test.mjs"
+    "lint": "eslint .",
+    "test": "node --test"
   },
   "dependencies": {
-    "animejs": "^3.2.2",
-    "next": "14.2.35",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "three": "^0.169.0"
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.169.0"
   },
   "devDependencies": {
-    "@types/animejs": "^3.1.12",
     "@types/node": "20.14.10",
-    "@types/react": "18.3.3",
-    "@types/react-dom": "18.3.0",
-    "@types/three": "^0.169.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.169.0",
     "autoprefixer": "10.4.19",
-    "postcss": "8.4.39",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "postcss": "8.5.35",
     "tailwindcss": "3.4.10",
     "typescript": "5.5.3"
   },
   "engines": {
-    "node": ">=18.17.0"
+    "node": ">=20.9.0"
   }
 }

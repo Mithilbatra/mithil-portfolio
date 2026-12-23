@@ -7,6 +7,7 @@
 
 export const PROFILE = {
   name: "Mithil Batra",
+  site: "https://www.mithil.me",
   handle: "mithil_batra",
   role: "Software Engineer",
   focus: ["AI / ML", "Backend & Systems", "Full-Stack"],
@@ -18,7 +19,6 @@ export const PROFILE = {
 
   // Contact — verified from resume
   email: "mithil.batra05@gmail.com",
-  phone: "+91 8810397089",
 
   // Profiles
   github: "https://github.com/mithilbatra",
@@ -43,7 +43,7 @@ export const LEVELS: Record<
   CRIT: { label: "CRIT", emoji: "🚨", color: "var(--crit-bright)", desc: "top priority" },
 };
 
-export type CaseStatus = "SHIPPED" | "LIVE" | "ACTIVE" | "ARCHIVED";
+export type CaseStatus = "SHIPPED" | "LIVE";
 
 export interface CaseFile {
   id: string; // e.g. "001"
@@ -52,7 +52,6 @@ export interface CaseFile {
   subtitle: string;
   status: CaseStatus;
   severity: 1 | 2 | 3; // SEV-1 = most critical
-  category: string; // incident class, e.g. "data integrity"
   symptom: string; // one-line, log-style, shown while collapsed
   year: string;
   stack: string[];
@@ -86,11 +85,10 @@ export const CASE_FILES: CaseFile[] = [
     subtitle: "F1 Podium Prediction & Analytics Dashboard",
     status: "LIVE",
     severity: 2,
-    category: "data integrity · ml",
     symptom: "podium predictions looked great — because the model was cheating on time",
     evidence: {
       src: "/evidence/pit-wall.jpg",
-      caption: "live dashboard · now tracking the 2026 season",
+      caption: "2026 season, through round 17",
     },
     role: "Solo — designed the feature pipeline, trained and evaluated the models, built the dashboard and deployed it with Docker on a cloud VM.",
     result: "Walk-forward backtests: 75.0% top-3 hit-rate in 2025 — level with the pick-the-top-3-qualifiers baseline, not above it",
@@ -99,13 +97,13 @@ export const CASE_FILES: CaseFile[] = [
       method: "Walk-forward: before every race the model is retrained on earlier races only, then scored on that race.",
       baseline: "pick the three fastest qualifiers",
       rows: [
-        { season: "2024", races: 20, model: 61.7, baseline: 63.3 },
+        { season: "2024", races: 20, model: 60.0, baseline: 63.3 },
         { season: "2025", races: 24, model: 75.0, baseline: 75.0 },
-        { season: "2026 (to R17)", races: 17, model: 56.9, baseline: 60.8 },
+        { season: "2026", races: 23, model: 56.5, baseline: 56.5 },
       ],
-      verdict: "It matches the baseline in 2025 and trails it by 1.6–3.9 points in 2024 and 2026 — it doesn't beat the qualifying grid yet.",
+      verdict: "It matches the baseline in 2025 and 2026 and trails it by 3.3 points in 2024 — it doesn't beat the qualifying grid yet.",
       source:
-        "Random-forest model · walk-forward run of 22 Oct 2026 on the deployed app (/api/backtest). The repo README's ~74% (2025) and ~63% (2024) come from an earlier run on 8 Aug 2026 (73.6% and 61.7%). A 6-race holdout isn't reported: the training script picks its 'best model' on those same races.",
+        "Random-forest model · walk-forward runs on the deployed app (/api/backtest): 29 Nov 2026 for 2024 and 2025, 21 Dec 2026 for the full 2026 season. The repo README's ~74% (2025) and ~63% (2024) come from an earlier run on 8 Aug 2026 (73.6% and 61.7%). A 6-race holdout isn't reported: the training script picks its 'best model' on those same races.",
     },
     demoNote:
       "The live app is served over plain HTTP from a small VM, so browsers that enforce HTTPS-only may block it. The screenshot and race data above are relayed over HTTPS.",
@@ -138,7 +136,6 @@ export const CASE_FILES: CaseFile[] = [
     subtitle: "Mobile Issue Tracker & Incident Escalation",
     status: "SHIPPED",
     severity: 1,
-    category: "availability · on-call",
     symptom: "a service breaks and the signal is scattered — nobody owns the page",
     result: "Raise → escalate → acknowledge → resolve — try the workflow in a browser replica below, no Expo Go needed",
     year: "2026",
@@ -170,7 +167,6 @@ export const CASE_FILES: CaseFile[] = [
     subtitle: "Automated, Role-Based Interview Practice",
     status: "LIVE",
     severity: 3,
-    category: "feedback quality",
     symptom: "interview practice gave feedback too vague to actually act on",
     result: "Every spoken answer comes back as structured JSON — a rating plus 3–5 lines of specific feedback",
     limitations:
@@ -223,11 +219,11 @@ export const EXPERIENCE: Deployment[] = [
     period: "Jun 2026 – Jul 2026",
     summary:
       "Worked across internal enterprise services — an AI chatbot, a microservice integration, and a production Spring Boot app.",
-    stages: ["tds-chatbot", "vidura-integration", "panorama-fixes", "deploy-workflows"],
+    stages: ["tax-chatbot", "service-integration", "spring-boot-fixes", "deploy-workflows"],
     work: [
-      "Improved an internal TDS chatbot with better intent recognition, response generation, and workflow automation to handle employee tax queries.",
-      "Integrated the Vidura microservice into the GPS portal via service integration, API integration, and environment configuration.",
-      "Supported the Panorama application (Spring Boot + GCP) with production bug fixes and code-quality improvements.",
+      "Improved an internal tax chatbot with better intent recognition, response generation, and workflow automation to handle employee tax queries.",
+      "Integrated a microservice into an internal portal via service integration, API integration, and environment configuration.",
+      "Supported a Spring Boot service on GCP with production bug fixes and code-quality improvements.",
       "Worked on application debugging, service integration, environment configuration, and production deployment workflows.",
     ],
     tags: ["Spring Boot", "GCP", "Microservices", "NLP", "APIs"],
@@ -257,19 +253,19 @@ export interface Metric {
   detail?: string;
 }
 
+/** Semester SGPAs — the one place grades are entered. CGPA is their running
+ *  average; the trend popup, hero stat, console and chat all derive from this. */
+export const ACADEMIC = {
+  sgpa: [9, 8.85, 9.6, 9.1, 8, 9.05],
+};
+const CGPA = (ACADEMIC.sgpa.reduce((a, b) => a + b, 0) / ACADEMIC.sgpa.length).toFixed(2);
+
 export const TELEMETRY: Metric[] = [
-  { value: "8.93", label: "CGPA", detail: "B.Tech CSE · NIT Delhi" },
+  { value: CGPA, label: "CGPA", detail: "B.Tech CSE · NIT Delhi" },
   { value: "99.467%ile", label: "JEE Main", detail: "Top 0.5% nationwide" },
   { value: "AIR 5376", label: "JEE Advanced", detail: "Qualified" },
   { value: "800+", label: "Problems Solved", detail: "Across coding platforms" },
 ];
-
-/** Semester SGPAs — powers the CGPA-trend popup on the hero CGPA stat.
- *  CGPA at each semester is the running average of the SGPAs up to it,
- *  which lands at 8.93 after semester 6. */
-export const ACADEMIC = {
-  sgpa: [9, 8.85, 9.6, 9.1, 8, 9.05],
-};
 
 export interface Achievement {
   title: string;
@@ -321,7 +317,7 @@ export const EDUCATION: School[] = [
     name: "National Institute of Technology, Delhi",
     qualification: "B.Tech, Computer Science & Engineering",
     period: "2023 – Present",
-    score: "CGPA 8.93",
+    score: `CGPA ${CGPA}`,
   },
   {
     name: "Stepping Stones Sr. Sec. School, Chandigarh",

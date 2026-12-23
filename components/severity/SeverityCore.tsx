@@ -93,22 +93,23 @@ export default function SeverityCore() {
     let cleanup = () => {};
 
     (async () => {
-      let THREE: typeof import("three");
-      try {
-        THREE = await import("three");
-      } catch {
-        return;
-      }
+      // named, so the bundler can drop the rest of three (169 → 120 kB gzipped)
+      const {
+        AdditiveBlending, BufferAttribute, BufferGeometry, Clock, Color, Group,
+        IcosahedronGeometry, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
+        NormalBlending, PerspectiveCamera, Points, PointsMaterial, Scene, WebGLRenderer,
+        WireframeGeometry,
+      } = await import("three");
       if (disposed) return;
       const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+      const scene = new Scene();
+      const camera = new PerspectiveCamera(50, 1, 0.1, 100);
       camera.position.z = 4.4;
 
       let renderer: import("three").WebGLRenderer;
       try {
-        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer = new WebGLRenderer({ alpha: true, antialias: true });
       } catch {
         return; // leave the CSS fallback ring in place
       }
@@ -117,17 +118,17 @@ export default function SeverityCore() {
       el.appendChild(renderer.domElement);
       el.querySelector(".viz-fallback")?.remove();
 
-      const group = new THREE.Group();
+      const group = new Group();
       scene.add(group);
-      const ico = new THREE.IcosahedronGeometry(1.4, 1);
-      const wireGeo = new THREE.WireframeGeometry(ico);
-      const lineMat = new THREE.LineBasicMaterial({ color: HEX.ok, transparent: true, opacity: 0.6 });
-      group.add(new THREE.LineSegments(wireGeo, lineMat));
-      const vertMat = new THREE.PointsMaterial({ color: HEX.ok, size: 0.055, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
-      group.add(new THREE.Points(ico, vertMat));
-      const coreGeo = new THREE.IcosahedronGeometry(0.55, 0);
-      const coreMat = new THREE.MeshBasicMaterial({ color: HEX.ok, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending });
-      group.add(new THREE.Mesh(coreGeo, coreMat));
+      const ico = new IcosahedronGeometry(1.4, 1);
+      const wireGeo = new WireframeGeometry(ico);
+      const lineMat = new LineBasicMaterial({ color: HEX.ok, transparent: true, opacity: 0.6 });
+      group.add(new LineSegments(wireGeo, lineMat));
+      const vertMat = new PointsMaterial({ color: HEX.ok, size: 0.055, transparent: true, opacity: 0.7, blending: AdditiveBlending, depthWrite: false });
+      group.add(new Points(ico, vertMat));
+      const coreGeo = new IcosahedronGeometry(0.55, 0);
+      const coreMat = new MeshBasicMaterial({ color: HEX.ok, transparent: true, opacity: 0.08, blending: AdditiveBlending });
+      group.add(new Mesh(coreGeo, coreMat));
 
       const N = 1200;
       const pos = new Float32Array(N * 3);
@@ -139,14 +140,14 @@ export default function SeverityCore() {
         pos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
         pos[i * 3 + 2] = r * Math.cos(ph);
       }
-      const haloGeo = new THREE.BufferGeometry();
-      haloGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-      const haloMat = new THREE.PointsMaterial({ color: HEX.ok, size: 0.022, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
-      const halo = new THREE.Points(haloGeo, haloMat);
+      const haloGeo = new BufferGeometry();
+      haloGeo.setAttribute("position", new BufferAttribute(pos, 3));
+      const haloMat = new PointsMaterial({ color: HEX.ok, size: 0.022, transparent: true, opacity: 0.35, blending: AdditiveBlending, depthWrite: false });
+      const halo = new Points(haloGeo, haloMat);
       scene.add(halo);
 
-      const cur = new THREE.Color(HEX.ok);
-      const tgt = new THREE.Color(HEX.ok);
+      const cur = new Color(HEX.ok);
+      const tgt = new Color(HEX.ok);
       let mx = 0;
       let my = 0;
       const onMove = (e: PointerEvent) => {
@@ -154,7 +155,7 @@ export default function SeverityCore() {
         my = (e.clientY / window.innerHeight - 0.5) * 2;
       };
       window.addEventListener("pointermove", onMove, { passive: true });
-      const clock = new THREE.Clock();
+      const clock = new Clock();
       let wasLight = false;
 
       const render = () => {
@@ -165,7 +166,7 @@ export default function SeverityCore() {
           // additive glow washes out on a light page; plain blending keeps the lines inked
           wasLight = light;
           for (const m of [vertMat, coreMat, haloMat]) {
-            m.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+            m.blending = light ? NormalBlending : AdditiveBlending;
             m.needsUpdate = true;
           }
           lineMat.opacity = light ? 0.75 : 0.6;
@@ -192,9 +193,17 @@ export default function SeverityCore() {
         camera.lookAt(0, 0, 0);
         renderer.render(scene, camera);
       };
-      const loop = () => {
+      // Docked, it draws only while something changes: 2s covers the colour fade after a severity or theme switch.
+      let seen = "";
+      let drawUntil = 0;
+      const loop = (now: number) => {
         if (disposed) return;
-        render();
+        const { docked } = hudRef.current?.dataset ?? {};
+        const { theme, chaos } = document.documentElement.dataset;
+        const state = [docked, levelRef.current, theme, chaos].join();
+        if (state !== seen) drawUntil = now + 2000;
+        seen = state;
+        if (docked !== "1" || chaos || now < drawUntil) render();
         raf = requestAnimationFrame(loop);
       };
       if (reduce) render();
@@ -206,7 +215,7 @@ export default function SeverityCore() {
         [wireGeo, ico, coreGeo, haloGeo, lineMat, vertMat, coreMat, haloMat, renderer].forEach((x) => x.dispose());
         renderer.domElement.remove();
       };
-    })();
+    })().catch((e) => console.warn("severity core:", e)); // three didn't load: the CSS ring stays
 
     return () => {
       disposed = true;

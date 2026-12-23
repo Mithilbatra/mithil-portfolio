@@ -61,12 +61,6 @@ export const Download = (p: P) => (
   </svg>
 );
 
-export const Phone = (p: P) => (
-  <svg {...base} {...p}>
-    <path d="M4 5c0-1 .8-2 2-2h1.6c.5 0 .9.3 1 .8l.9 3.2c.1.4 0 .8-.3 1.1l-1.4 1.4a13 13 0 0 0 5.4 5.4l1.4-1.4c.3-.3.7-.4 1.1-.3l3.2.9c.5.1.8.5.8 1V19c0 1.2-1 2-2 2A16 16 0 0 1 4 5Z" />
-  </svg>
-);
-
 export const LeetCode = (p: P) => (
   <svg {...base} {...p}>
     <path d="M14.5 4 7 11.5a2 2 0 0 0 0 2.8L14.5 22" />
@@ -98,14 +92,6 @@ export const Copy = (p: P) => (
 export const Check = (p: P) => (
   <svg {...base} {...p}>
     <path d="m20 6-11 11-5-5" />
-  </svg>
-);
-
-export const Terminal = (p: P) => (
-  <svg {...base} {...p}>
-    <path d="m5 8 4 4-4 4" />
-    <path d="M12 16h6" />
-    <rect x="2" y="4" width="20" height="16" rx="2" />
   </svg>
 );
 

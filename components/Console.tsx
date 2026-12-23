@@ -21,6 +21,7 @@ export const CTX = {
   experience: `${job.role} @ ${job.org} (${job.period}) — ${job.summary}`,
   skills: SKILLS.map((g) => `${g.key}: ${g.items.join(", ")}`).join(" · "),
   education: `${school.qualification}, ${school.name} · ${school.score}`,
+  stats: TELEMETRY.map((m) => `${m.label} ${m.value}`).join(" · "),
 };
 
 type Line = { cmd: string } | { level: Level; text: string };
@@ -33,6 +34,7 @@ const WELCOME: Line[] = [{ level: "INFO", text: "on-call console — run `help`,
 export function go(action: Action) {
   if (action.type === "event") {
     // the CGPA popup lives on the home page
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- plain function, no router here
     if (window.location.pathname !== "/") window.location.assign("/#cgpa");
     else window.dispatchEvent(new Event(action.name));
   } else if (action.href.startsWith("mailto:")) window.location.href = action.href;
@@ -53,6 +55,7 @@ export default function Console() {
 
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
   const chaos = () => {
+    // eslint-disable-next-line react-hooks/immutability -- the DOM attribute is what the CSS and 3D core read
     document.documentElement.dataset.chaos = "1";
     setHover({ sev: "crit", label: "CHAOS MODE" });
     later(() => {
@@ -140,7 +143,7 @@ export default function Console() {
       window.removeEventListener("console:open", onOpen);
       pending.forEach(clearTimeout);
     };
-    // chaos only touches refs + the stable setHover
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chaos only touches refs + the stable setHover
   }, []);
 
   // While open: focus the prompt, Esc closes, Tab stays inside, page doesn't scroll.
@@ -215,7 +218,7 @@ export default function Console() {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close console"
-            className="ml-auto rounded-md border border-line px-1.5 py-0.5 font-mono text-[10px] text-faint transition-colors hover:border-crit hover:text-crit"
+            className="tap ml-auto rounded-md border border-line px-1.5 py-0.5 font-mono text-[10px] text-faint transition-colors hover:border-crit hover:text-crit"
           >
             esc
           </button>
@@ -241,7 +244,7 @@ export default function Console() {
               key={q}
               type="button"
               onClick={() => (suggestions.length ? setInput(q.split(" ")[0] + " ") : run(q))}
-              className="chip transition-colors hover:border-accent-dim hover:text-accent"
+              className="chip py-2 transition-colors sm:py-1 hover:border-accent-dim hover:text-accent"
             >
               {q}
             </button>

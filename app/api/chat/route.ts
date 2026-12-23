@@ -11,15 +11,14 @@ import {
   SKILLS,
   TELEMETRY,
 } from "@/lib/data";
-import { cleanHistory, readReply } from "@/lib/chat.mjs";
+import { cleanHistory, rateLimiter, readReply } from "@/lib/chat.mjs";
 import { checkLive } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 
 const API = "https://generativelanguage.googleapis.com/v1beta/models";
 const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-const LIMIT = 20; // messages per visitor per window
-const WINDOW = 10 * 60 * 1000;
+const limited = rateLimiter(20, 10 * 60 * 1000); // 20 messages per visitor per 10 minutes
 
 // Everything the assistant may navigate to; the chat panel resolves these through the console's `open`.
 const TARGETS = [...NAV.map((n) => n.id), "activity", ...CASE_FILES.map((c) => c.slug), "cgpa", "resume", "github", "linkedin", "leetcode"];
@@ -70,17 +69,6 @@ Rules:
 
 FACTS:
 ${FACTS}`;
-
-// shortcut: per-instance memory rate limit; Vercel can run several instances, so move to a shared store (e.g. Upstash) if abuse shows up.
-const hits = new Map<string, number[]>();
-function limited(ip: string) {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW);
-  recent.push(now);
-  if (hits.size > 5000) hits.clear(); // keep memory bounded
-  hits.set(ip, recent);
-  return recent.length > LIMIT;
-}
 
 // Structured output: the model can only name targets from the list, so no tag ever reaches the text.
 const SCHEMA = {

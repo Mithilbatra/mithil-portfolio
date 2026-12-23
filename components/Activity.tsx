@@ -57,6 +57,10 @@ const fmt = (date: string, o: Intl.DateTimeFormatOptions) => new Date(`${date}T0
 /** One heatmap for GitHub contributions, LeetCode and Codeforces submissions over the last 53 weeks. */
 export default async function Activity() {
   const data = await Promise.all(SOURCES.map((s) => s.load().catch(() => null)));
+  // every source down: fail the refresh so Next keeps serving the last good page. A build has no earlier page, so it carries on.
+  if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build" && data.every((d) => !d)) {
+    throw new Error("activity: all sources unavailable");
+  }
   const weeks = buildGrid(Object.fromEntries(SOURCES.map((s, i) => [s.key, data[i]])));
   const shade = shader(weeks);
   const days = weeks.flat();
@@ -122,7 +126,7 @@ export default async function Activity() {
             </div>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 font-mono text-[12px]">
-              <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
+              <ul className="flex flex-wrap gap-x-5 gap-y-4 sm:gap-y-1.5">
                 {SOURCES.map((s, i) => (
                   <li key={s.key}>
                     <a href={s.url} target="_blank" rel="noopener noreferrer" className="link-underline text-dim">

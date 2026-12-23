@@ -1,25 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode, type SVGProps } from "react";
 import { PROFILE } from "@/lib/data";
 import SectionHeader from "./ui/SectionHeader";
 import Reveal from "./ui/Reveal";
 import LogLine from "./ui/LogLine";
 import { useSeverityZone } from "./severity/useSeverityZone";
 import IncidentForm from "./IncidentForm";
-import { Mail, GitHub, LinkedIn, LeetCode, Phone, Copy, Check } from "./ui/Icons";
+import { Mail, GitHub, LinkedIn, LeetCode, Copy, Check } from "./ui/Icons";
 
 interface Channel {
   label: string;
   value: string;
   href: string;
-  Icon: (p: any) => JSX.Element;
+  Icon: (p: SVGProps<SVGSVGElement>) => ReactNode;
   external?: boolean;
 }
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
-  const hiringZone = useSeverityZone<HTMLDivElement>("crit", "Hiring signal");
+  const { ref, ...hover } = useSeverityZone<HTMLDivElement>("crit", "Hiring signal");
 
   const copyEmail = async () => {
     try {
@@ -36,7 +36,6 @@ export default function Contact() {
     { label: "github", value: PROFILE.github.replace(/^https?:\/\//, ""), href: PROFILE.github, Icon: GitHub, external: true },
     { label: "linkedin", value: PROFILE.linkedin.replace(/^https?:\/\//, ""), href: PROFILE.linkedin, Icon: LinkedIn, external: true },
     { label: "leetcode", value: PROFILE.leetcode.replace(/^https?:\/\//, ""), href: PROFILE.leetcode, Icon: LeetCode, external: true },
-    { label: "phone", value: PROFILE.phone, href: `tel:${PROFILE.phone.replace(/\s/g, "")}`, Icon: Phone },
   ];
 
   return (
@@ -71,14 +70,14 @@ export default function Contact() {
                         href={c.href}
                         target={c.external ? "_blank" : undefined}
                         rel={c.external ? "noopener noreferrer" : undefined}
-                        className="link-underline min-w-0 flex-1 truncate font-mono text-[13px] sm:text-sm"
+                        className="link-underline min-w-0 flex-1 max-sm:-my-2 max-sm:py-2 truncate font-mono text-[13px] sm:text-sm"
                       >
                         {c.value}
                       </a>
                       {c.label === "email" ? (
                         <button
                           onClick={copyEmail}
-                          className="shrink-0 rounded-md border border-line p-1.5 text-faint transition-colors hover:border-accent-dim hover:text-accent"
+                          className="shrink-0 rounded-md border border-line p-2 text-faint transition-colors hover:border-accent-dim hover:text-accent"
                           aria-label="Copy email"
                         >
                           {copied ? (
@@ -98,9 +97,8 @@ export default function Contact() {
           {/* Hiring-signal log — the punchline, as a CRIT entry */}
           <Reveal delay={80} className="lg:col-span-2">
             <div
-              ref={hiringZone.ref}
-              onPointerEnter={hiringZone.onPointerEnter}
-              onPointerLeave={hiringZone.onPointerLeave}
+              ref={ref}
+              {...hover}
               className="panel-raised scanlines relative flex h-full flex-col overflow-hidden"
             >
               <div className="flex items-center gap-2 border-b border-line-strong bg-surface px-4 py-2.5">
