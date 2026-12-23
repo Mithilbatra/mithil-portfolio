@@ -10,7 +10,6 @@ type Ping = { ok: boolean; ms: number | null };
 const SLOTS = 36;
 const POLL_MS = 30_000;
 const LIVE = CASE_FILES.filter((c) => c.links.live);
-const SOURCE_ONLY = CASE_FILES.filter((c) => !c.links.live);
 const MIN_CHECKS = 10; // below this a percentage says more about luck than uptime
 
 const tone = (p: Ping) => (!p.ok ? "var(--crit-bright)" : (p.ms ?? 0) > 900 ? "var(--warn)" : "var(--ok)");
@@ -147,18 +146,6 @@ export default function StatusPage() {
                   </li>
                 );
               })}
-              {SOURCE_ONLY.map((c) => (
-                <li key={c.slug} className="flex flex-wrap items-center gap-2 px-5 py-3.5 font-mono text-[13px] text-dim">
-                  <span className="h-2 w-2 rounded-full bg-line-strong" />
-                  {c.slug}
-                  <span className="text-[11px] text-faint">mobile app · runs in Expo Go — try the in-browser replica in its case file ·</span>
-                  {c.links.source ? (
-                    <a href={c.links.source} target="_blank" rel="noopener noreferrer" className="link-underline text-[11px]">
-                      source ↗
-                    </a>
-                  ) : null}
-                </li>
-              ))}
             </ul>
           </div>
         </Reveal>

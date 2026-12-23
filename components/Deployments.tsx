@@ -1,4 +1,4 @@
-import { EXPERIENCE } from "@/lib/data";
+import { EXPERIENCE, OPEN_SOURCE } from "@/lib/data";
 import SectionHeader from "./ui/SectionHeader";
 import Reveal from "./ui/Reveal";
 
@@ -75,6 +75,26 @@ export default function Deployments() {
               </Reveal>
             );
           })}
+
+          <Reveal>
+            <article className="panel px-5 py-6 sm:px-8 sm:py-8">
+              <h3 className="text-xl font-semibold text-ink sm:text-2xl">Open source</h3>
+              <p className="mt-1.5 text-[15px] text-dim">{OPEN_SOURCE.length} pull requests merged into other people&apos;s projects.</p>
+              <ul className="mt-5 divide-y divide-line">
+                {OPEN_SOURCE.map((p) => (
+                  <li key={p.url} className="py-3.5 last:pb-0 sm:flex sm:items-baseline sm:justify-between sm:gap-8">
+                    <div>
+                      <a href={p.url} target="_blank" rel="noopener noreferrer" className="link-underline break-words font-mono text-[13px]">
+                        {p.repo} #{p.number} ↗
+                      </a>
+                      <p className="mt-1 text-[15px] leading-relaxed text-dim">{p.detail}</p>
+                    </div>
+                    <span className="mt-1 block shrink-0 font-mono text-[12px] text-faint sm:mt-0">{p.merged}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </Reveal>
         </div>
       </div>
     </section>

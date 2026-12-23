@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const ogSize = { width: 1200, height: 630 };
 
-/** Shared 1200×630 link-preview card (home + every incident page). Satori needs
+/** Shared 1200×630 link-preview card (home + every project page). Satori needs
  *  inline styles and display:flex on any element with more than one child. */
 export function ogCard(o: { kicker: string; title: string; subtitle: string; tag: string; color: string; footer: string }) {
   return new ImageResponse(

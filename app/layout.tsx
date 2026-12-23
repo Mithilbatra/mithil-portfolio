@@ -8,7 +8,7 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrai
 
 const title = `${PROFILE.name} — Engineering Log`;
 const description =
-  "Mithil Batra — Software Engineer. CSE @ NIT Delhi, SWE intern @ HSBC. A portfolio built like an incident console: projects as case files, honest engineering, real systems.";
+  "Mithil Batra — Software Engineer. Final-year CSE at NIT Delhi, SWE intern at HSBC in 2026. Case studies of the projects I've built: how each one works, the hard part and its limits.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(PROFILE.site),
